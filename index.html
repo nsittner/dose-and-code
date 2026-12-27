@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101823"><title>Dose and Code v4.7.6</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101823"><title>Dose and Code v4.7.7</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{color-scheme:dark;--bg:#101823;--panel:#192534;--surface:#223246;--text:#f2f6fa;--muted:#b7c7d9;--border:#42546b;--primary:#84d9ee;--primarybg:#153e50;--go:#84d9ee;--gotext:#06222c;--alert:#ffdda0;--alertbg:#42331b;--danger:#ffb6b2;--dangerbg:#4a2630}
 :root[data-theme=light]{color-scheme:light;--bg:#f0f4f8;--panel:#fff;--surface:#e8eff5;--text:#102035;--muted:#43576a;--border:#8295a6;--primary:#075c75;--primarybg:#d6f0f7;--go:#075c75;--gotext:#fff;--alert:#6b3f00;--alertbg:#fff0cf;--danger:#991b1b;--dangerbg:#ffe2df}
@@ -54,6 +54,9 @@ textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--borde
 .cpr-bar{margin-top:6px;display:grid;gap:4px;padding:6px;border:1px solid var(--primary);border-radius:9px;background:var(--panel)}
 .cpr-bar .row{flex-wrap:wrap;gap:6px}.cpr-bar .cpr-button{flex:1;min-width:85px;font-size:.85rem;padding:7px}.cpr-bar .cpr-stop,.cpr-bar #cprPause{flex:none;font-size:.82rem;padding:7px 9px}
 .cpr-button.cpr-paused{background:var(--alertbg);color:var(--alert);border-color:var(--alert);animation:none}
+#cprStickyBtn.cpr-active:not(.cpr-due):not(.cpr-paused)::after,#cprStickyBtn.cpr-paused::after{display:block;font-size:11px;font-weight:600;line-height:1.15;margin-top:3px}
+#cprStickyBtn.cpr-active:not(.cpr-due):not(.cpr-paused)::after{content:'Ⅱ Tap to pause'}
+#cprStickyBtn.cpr-paused::after{content:'▶ Tap to resume'}
 .cpr-total{flex:none;min-width:74px;max-width:38%;padding:3px 5px;text-align:center;line-height:1.12;font-variant-numeric:tabular-nums}.cpr-total-label{display:block;color:var(--muted);font-size:.72rem;font-weight:650;white-space:nowrap}.cpr-total strong{display:block;font-size:1.04rem;white-space:nowrap}
 @media(max-width:360px){.cpr-bar .cpr-button,.cpr-bar .cpr-stop{font-size:.81rem;padding:7px}.cpr-total{min-width:74px;padding:3px}.cpr-total strong{font-size:.95rem}}
 .cpr-status{font-size:.75rem;line-height:1.25;color:var(--muted)}
@@ -118,7 +121,7 @@ body.code-mode main{padding:7px 8px 8px}
 .log-order-row #trainingCount{min-width:96px}
 #logOrder{font-size:.82rem;padding:5px 9px;min-height:44px;flex:none;color:var(--primary);border-color:var(--primary);white-space:nowrap}
 </style></head><body><div class="wrap">
-<header><button id="appUpdate" class="go" type="button" hidden>Update available - tap to update.</button><p id="appUpdateStatus" class="offline-status" role="status" hidden></p><div class="top"><h1>Dose and Code <small class="sub">v4.7.6</small><span class="app-subtitle">Drug Dose, Drip and Code Timer</span></h1><button id="codeModeBtn" type="button" aria-pressed="false" aria-label="CODE">CODE</button><button id="settingsBtn" class="icon" aria-label="Settings and about">⚙</button></div>
+<header><button id="appUpdate" class="go" type="button" hidden>Update available - tap to update.</button><p id="appUpdateStatus" class="offline-status" role="status" hidden></p><div class="top"><h1>Dose and Code <small class="sub">v4.7.7</small><span class="app-subtitle">Drug Dose, Drip and Code Timer</span></h1><button id="codeModeBtn" type="button" aria-pressed="false" aria-label="CODE">CODE</button><button id="settingsBtn" class="icon" aria-label="Settings and about">⚙</button></div>
 </header>
 <div class="sticky"><button class="edu" id="disclaimerBtn">Educational reference. Not validated for patient care. Verify with your protocol and medical command.</button><form id="ptEdit" class="pt" autocomplete="off"><label>Weight<input id="weight" inputmode="decimal" type="text"></label><select id="weightUnit" aria-label="Weight unit"><option>kg</option><option>lb</option></select><label>Age<input id="age" inputmode="decimal" type="text"></label><select id="ageUnit" aria-label="Age unit"><option value="y">yr</option><option value="m">mo</option></select><button id="setPt" class="go" type="submit">Set</button><button id="skipPt" type="button">Quick reference — skip unknown age / weight</button></form>
 <div id="ptSum" class="ptsum" hidden><strong id="ptText"></strong><button id="editPt">Edit</button><button id="newPt">New</button></div><div id="ptMsg" aria-live="polite"></div>
@@ -146,7 +149,7 @@ body.code-mode main{padding:7px 8px 8px}
 <dialog id="autoDiscardDlg"><div><h2>Discard saved training session?</h2><p>This removes the saved notes, simulated doses and timers.</p><button id="autoDiscardYes" type="button">Yes, discard</button><button data-close type="button">Cancel</button></div></dialog>
 <dialog id="sessionResumeDlg"><div><h2>Restore session backup</h2><p class="sub">Select an exported fictional session backup file or paste its backup code. Files are read on this device; nothing is uploaded.</p><label class="f" for="sessionFile">Choose session backup file</label><input id="sessionFile" type="file" accept=".json,.txt,application/json,text/plain"><label class="f" for="sessionImport">Or paste backup code</label><textarea id="sessionImport" rows="4" placeholder="Paste backup code"></textarea><p id="sessionImportStatus" class="quick-status" role="status"></p><button id="sessionRestore" class="go" type="button">Restore session backup</button><button data-close>Cancel</button></div></dialog>
 <dialog id="sessionReplaceDlg"><div><h2>Replace current training session?</h2><p>This replaces the current notes, simulated doses, patient input and timers. Save the current session first if needed.</p><button id="sessionReplaceYes" class="bad" type="button">Replace session</button><button data-close>Keep current session</button></div></dialog>
-<dialog id="settings"><div><h2>Settings</h2><p class="sub">Dose and Code v4.7.6 — Drug Dose, Drip and Code Timer</p><button id="themeBtn">Switch light / dark</button><button id="qaBtn">Run self-check</button><button id="vibrationTest" type="button">Test vibration</button><p id="vibrationTestStatus" class="offline-status" role="status"></p><p id="offlineStatus" class="offline-status" role="status">Checking offline files…</p><button id="settingsUpdate" class="go" type="button" hidden>Update available - tap to update.</button><div id="qaOut"></div><h3>CPR training timer</h3><p>CPR Timer: training reminder only. Code time continues through ROSC until stopped. Keep the page visible; background or locked-screen alerts may be delayed or lost.</p><p>Training reminder; alerts may be delayed or lost when locked, minimized or reloaded.</p><h3>About</h3><p>Built from the Pennsylvania Statewide ALS Protocols 2023v1-2. Not validated or approved for patient care. Local policy, later protocol versions and your drug label may differ. Quick reference skips unknown patient details for educational dose review. It never estimates age or weight. Weight-dependent calculations and explicit eligibility limits still require the relevant details, and blood calculations and structured simulated dose logging require both confirmed details. Rapid training notes work without patient details and never enter dose calculations. Auto-save is on by default and keeps fictional training notes, simulated doses, timers and confirmed fictional age/weight in this browser (browser storage plus a local backup when available). Calculator inputs are not saved. Never enter real patient information. Export backup makes a resumable fictional session file; Restore backup loads it. Save training log exports a readable training report. Favorites, recent drugs, last-used strengths and theme are saved on this device.</p><button data-close class="go">Close</button></div></dialog>
+<dialog id="settings"><div><h2>Settings</h2><p class="sub">Dose and Code v4.7.7 — Drug Dose, Drip and Code Timer</p><button id="themeBtn">Switch light / dark</button><button id="qaBtn">Run self-check</button><button id="vibrationTest" type="button">Test vibration</button><p id="vibrationTestStatus" class="offline-status" role="status"></p><p id="offlineStatus" class="offline-status" role="status">Checking offline files…</p><button id="settingsUpdate" class="go" type="button" hidden>Update available - tap to update.</button><div id="qaOut"></div><h3>CPR training timer</h3><p>CPR Timer: training reminder only. Tap the running countdown to confirm a manual pause; tap the paused timer to resume with a fresh two-minute cycle. When a rhythm check is due, tap the red countdown to acknowledge and restart. Manual pauses do not log ROSC. Code time continues through pauses and ROSC until stopped. Keep the page visible; background or locked-screen alerts may be delayed or lost.</p><p>Training reminder; alerts may be delayed or lost when locked, minimized or reloaded.</p><h3>About</h3><p>Built from the Pennsylvania Statewide ALS Protocols 2023v1-2. Not validated or approved for patient care. Local policy, later protocol versions and your drug label may differ. Quick reference skips unknown patient details for educational dose review. It never estimates age or weight. Weight-dependent calculations and explicit eligibility limits still require the relevant details, and blood calculations and structured simulated dose logging require both confirmed details. Rapid training notes work without patient details and never enter dose calculations. Auto-save is on by default and keeps fictional training notes, simulated doses, timers and confirmed fictional age/weight in this browser (browser storage plus a local backup when available). Calculator inputs are not saved. Never enter real patient information. Export backup makes a resumable fictional session file; Restore backup loads it. Save training log exports a readable training report. Favorites, recent drugs, last-used strengths and theme are saved on this device.</p><button data-close class="go">Close</button></div></dialog>
 <dialog id="editDlg"><div><h2>Patient details changed</h2><p>Keep prior simulated doses and rapid notes only if this is the same fictional training patient and the details are correct. Otherwise clear the log.</p><button id="editKeep" class="go">Same training patient — keep log</button><button id="editClear">Clear log for changed patient</button><button data-close>Cancel</button></div></dialog>
 <dialog id="cprStartDlg" aria-labelledby="cprStartTitle" aria-describedby="cprStartText"><div><h2 id="cprStartTitle">Start code timer?</h2><p id="cprStartText">Start the 2-minute rhythm check countdown and total code timer for this training session.</p><div class="row"><button type="button" data-close autofocus>Cancel</button><button id="cprStartYes" type="button">Start Code</button></div></div></dialog>
 <dialog id="cprPauseDlg"><div><h2 id="cprPauseTitle">Pause rhythm checks?</h2><p id="cprPauseText"></p><button id="cprPauseYes" class="go" type="button">Confirm</button><button data-close type="button">Cancel</button></div></dialog>
@@ -883,7 +886,7 @@ function noteEditHistory(n){
 }
 function trainingReport(now=Date.now()){
   const items=[...rapidNotes.map(n=>({t:n.t,category:'RAPID NOTE — not used in dose checks',text:n.text,void:n.void,edits:n.edits||[]})),...log.map(x=>({t:x.t,category:x.blood?'SIMULATED BLOOD':x.rate?'SIMULATED INFUSION':'SIMULATED DOSE',text:[x.name,fmt(r3(x.amt))+' '+x.unit,x.route,x.vol,x.ind,x.flag?'FLAGGED outside protocol':null].filter(Boolean).join(' | '),void:x.void}))].sort((a,b)=>a.t-b.t);
-  return ['Dose and Code v4.7.6 — TRAINING REPORT','Educational reference only. Not a clinical record or medication order.','Exported: '+new Date(now).toLocaleString()+' ('+new Date(now).toISOString()+')','Rapid notes are unverified and excluded from medication dose and repeat checks.','Total events: '+items.length+' (includes voided/corrected entries).','',...items.map(e=>new Date(e.t).toLocaleString()+' | '+(e.void?'VOIDED | ':'')+e.category+' | '+e.text.replace(/\r?\n/g,' / ')+(e.edits||[]).map(c=>' | CORRECTED '+new Date(c.t).toLocaleString()+' (previous event time: '+new Date(c.previousTime??e.t).toLocaleString()+'; previous text: '+c.previous.replace(/\r?\n/g,' / ')+')').join(''))].join('\n')
+  return ['Dose and Code v4.7.7 — TRAINING REPORT','Educational reference only. Not a clinical record or medication order.','Exported: '+new Date(now).toLocaleString()+' ('+new Date(now).toISOString()+')','Rapid notes are unverified and excluded from medication dose and repeat checks.','Total events: '+items.length+' (includes voided/corrected entries).','',...items.map(e=>new Date(e.t).toLocaleString()+' | '+(e.void?'VOIDED | ':'')+e.category+' | '+e.text.replace(/\r?\n/g,' / ')+(e.edits||[]).map(c=>' | CORRECTED '+new Date(c.t).toLocaleString()+' (previous event time: '+new Date(c.previousTime??e.t).toLocaleString()+'; previous text: '+c.previous.replace(/\r?\n/g,' / ')+')').join(''))].join('\n')
 }
 function renderRapid(){
   $('trainingCount').textContent=rapidNotes.filter(x=>!x.void).length+' rapid note(s) · '+log.filter(x=>!x.void).length+' simulated dose/blood entry(ies)';
@@ -1175,16 +1178,16 @@ $('vibrationTest').onclick=()=>{
 };
 if(!vibeSupported())$('vibrationTestStatus').textContent='Vibration not available on this device.';
 function syncCpr(){
-  const active=!!cprCycle,paused=!!cprPaused,remaining=paused?cprPaused.remaining:active?cprRemaining(cprCycle):0,due=active&&!paused&&remaining<=0;
+  const active=!!cprCycle,paused=!!cprPaused,remaining=paused?CPR_CYCLE_MS:active?cprRemaining(cprCycle):0,due=active&&!paused&&remaining<=0,roscPaused=paused&&cprPaused.reason==='rosc';
   syncCprVibration(due);
   $('cprBar').hidden=!active;const total=cprTotalText();if($('cprTotal').textContent!==total)$('cprTotal').textContent=total;
   for(const id of ['cprLogBtn','cprStickyBtn']){
     const b=$(id),label=!active?'CPR Timer':paused?(id==='cprStickyBtn'?'Paused '+cprClock(remaining):'Paused'):due?'Rhythm check':(id==='cprStickyBtn'?'CPR ':'')+cprClock(remaining);
     if(b.textContent!==label)b.textContent=label;
     b.classList.toggle('cpr-active',active);b.classList.toggle('cpr-due',due);b.classList.toggle('cpr-paused',paused);
-    b.setAttribute('aria-label',!active?'Start CPR training timer':paused?'Resume rhythm-check timer':due?'Acknowledge rhythm-check reminder and restart CPR timer':'CPR timer running: '+cprClock(remaining));
+    b.setAttribute('aria-label',!active?'Start CPR training timer':paused?'Resume rhythm-check timer':due?'Acknowledge rhythm-check reminder and restart CPR timer':'CPR timer running: '+cprClock(remaining)+' — tap to pause');
   }
-  $('cprPause').textContent=paused?'Resume':'ROSC';$('cprPause').setAttribute('aria-label',paused?'Resume rhythm-check timer':'ROSC — pause rhythm-check timer');
+  $('cprPause').textContent=roscPaused?'Resume':'ROSC';$('cprPause').setAttribute('aria-label',roscPaused?'Resume rhythm-check timer':'ROSC — pause rhythm-check timer');
   if(!active){$('cprAlert').textContent='';cprWasDue=false;return}
   if(paused){cprWasDue=false;return}
   if(due&&!cprWasDue){$('cprAlert').textContent='Rhythm check due — tap to acknowledge and start the next training cycle.'}
@@ -1204,31 +1207,37 @@ function startCprCycle(acknowledged=false,resumed=false){
 }
 function cprPress(){
   if(!cprCycle){openCodeStart();return}
-  if(cprPaused){openCprPause();return}
-  if(cprRemaining(cprCycle)<=0)startCprCycle(true)
+  if(cprPaused){openCprPause('resume');return}
+  if(cprRemaining(cprCycle)<=0){startCprCycle(true);return}
+  openCprPause('manual')
 }
-function openCprPause(){
-  if(!cprCycle)return;
-  const resume=!!cprPaused;
-  $('cprPauseTitle').textContent=resume?'Resume rhythm checks?':'Confirm simulated ROSC?';
-  $('cprPauseText').textContent=resume?'Start a new two-minute training cycle. Code time will continue.':'Pause the two-minute rhythm-check reminder. Code time will continue.';
-  $('cprPauseYes').textContent=resume?'Resume CPR timer':'Confirm ROSC / Pause';
+let cprPauseAction=null;
+function openCprPause(action){
+  if(!cprCycle||$('cprPauseDlg').open)return;
+  const resume=action==='resume',manual=action==='manual';
+  cprPauseAction=action;
+  $('cprPauseTitle').textContent=resume?'Resume rhythm checks?':manual?'Pause rhythm timer?':'Confirm simulated ROSC?';
+  $('cprPauseText').textContent=resume?'Start a new two-minute training cycle. Code time will continue.':manual?'Rhythm-check reminders will pause. Countdown resets to 02:00. Total code time will continue.':'Pause the two-minute rhythm-check reminder. Countdown resets to 02:00. Code time will continue.';
+  $('cprPauseYes').textContent=resume?'Resume CPR timer':manual?'Pause timer':'Confirm ROSC / Pause';
   $('cprPauseDlg').showModal();stopCprVibration(true)
 }
-$('cprPause').onclick=openCprPause;
+$('cprPause').onclick=()=>openCprPause(cprPaused?.reason==='rosc'?'resume':'rosc');
 $('cprPauseYes').onclick=()=>{
+  const action=cprPauseAction;cprPauseAction=null;
+  $('cprPauseDlg').close();
   if(!cprCycle)return;
-  $('cprPauseDlg').close();stopCprVibration(true);
-  if(cprPaused){startCprCycle(false,true);return}
-  const wall=Date.now(),mono=performance.now();
-  cprPaused={remaining:cprRemaining(cprCycle,wall,mono)};cprWasDue=false;
-  addRapidNote('Simulated ROSC noted — rhythm-check timer paused',wall);
-  $('cprAlert').textContent='ROSC — rhythm-check timer paused. Code time continues.';
+  if(action==='resume'&&cprPaused){startCprCycle(false,true);return}
+  if(action!=='manual'&&action!=='rosc'||action==='manual'&&cprPaused||action==='rosc'&&cprPaused?.reason==='rosc')return;
+  stopCprVibration(true);
+  const wall=Date.now();
+  cprPaused={remaining:CPR_CYCLE_MS,reason:action};cprWasDue=false;
+  addRapidNote(action==='rosc'?'Simulated ROSC noted — rhythm-check timer paused':'Rhythm-check timer manually paused — countdown reset to 02:00',wall);
+  $('cprAlert').textContent=(action==='rosc'?'ROSC — rhythm-check timer paused.':'Rhythm-check timer manually paused.')+' Code time continues.';
   syncCpr();renderRapid()
 };
 function resetCprTimer(){
   stopCprVibration(true);codeVibeFailed=false;$('cprVibeStatus').hidden=true;$('codeWakeWarning').hidden=true;
-  cprCycle=null;cprStarted=null;cprPaused=null;cprToken++;cprWakePending=null;releaseCprWake();
+  cprCycle=null;cprStarted=null;cprPaused=null;cprPauseAction=null;cprToken++;cprWakePending=null;releaseCprWake();
   if(cprTickId!==null){clearInterval(cprTickId);cprTickId=null}
   cprWakeState='idle';$('cprWake').textContent='';syncCpr();
   if($('cprStopDlg').open)$('cprStopDlg').close();if($('cprPauseDlg').open)$('cprPauseDlg').close();if($('cprStartDlg').open)$('cprStartDlg').close()
@@ -1295,7 +1304,7 @@ const sessionNote=({id,text,t,void:gone,edits,quickCode,eventType})=>({id,text,t
 function sessionSnapshot(){
   const at=Date.now(),mono=performance.now(),snapshot=c=>c?{wall:c.wall,elapsed:cprElapsed(c,at,mono)}:null;
   const p=pt||savedTrainingPt||previousPt;const trainingPatient=p&&Number.isFinite(p.kg)&&p.kg>0&&p.kg<=400&&Number.isFinite(p.age)&&p.age>=0&&p.age<=120?{kg:p.kg,age:p.age}:null;
-  return {kind:SESSION_KIND,v:1,at,notes:rapidNotes.map(sessionNote),doses:log.map(sessionDose),last:lastCodeNote?.id??null,cycle:snapshot(cprCycle),started:snapshot(cprStarted),paused:cprPaused?.remaining??null,trainingPatient}
+  return {kind:SESSION_KIND,v:1,at,notes:rapidNotes.map(sessionNote),doses:log.map(sessionDose),last:lastCodeNote?.id??null,cycle:snapshot(cprCycle),started:snapshot(cprStarted),paused:cprPaused?CPR_CYCLE_MS:null,...(cprPaused?{pauseReason:cprPaused.reason}:{}),trainingPatient}
 }
 function parseSession(raw){
   if(typeof raw!=='string'||!raw.trim()||raw.length>SESSION_MAX)throw Error('Choose a saved session file or paste its code (up to 4 MB).');
@@ -1307,10 +1316,10 @@ function parseSession(raw){
     new Set(s.notes.map(n=>n.id)).size===s.notes.length&&
     s.doses.every(x=>x&&(x.drug==='blood'||typeof x.drug==='string'&&!!drugOf(x.drug))&&typeof x.name==='string'&&x.name.length<=200&&Number.isFinite(x.amt)&&x.amt>0&&typeof x.unit==='string'&&x.unit.length<=100&&dateOK(x.t)&&optText(x.ind)&&optText(x.route)&&optText(x.vol)&&(x.iv==null||Number.isFinite(x.iv)&&x.iv>=0)&&[x.flag,x.rate,x.blood,x.void].every(optBool))&&
     (s.last===null||s.notes.some(n=>n.id===s.last))&&timer(s.cycle)&&timer(s.started)&&!!s.cycle===!!s.started&&
-    (s.paused===null||s.cycle&&Number.isFinite(s.paused)&&s.paused>=0&&s.paused<=CPR_CYCLE_MS)))throw Error('Invalid or unsupported fictional training session. Current session was not changed.');
+    (s.paused===null||s.cycle&&Number.isFinite(s.paused)&&s.paused>=0&&s.paused<=CPR_CYCLE_MS)&&(s.pauseReason===undefined||s.paused!==null&&['manual','rosc'].includes(s.pauseReason))))throw Error('Invalid or unsupported fictional training session. Current session was not changed.');
   // Allow only the known fields: do not retain unknown properties or executable material.
   const ct=c=>c?{wall:c.wall,elapsed:c.elapsed}:null;
-  return {kind:SESSION_KIND,v:1,at:s.at,notes:s.notes.map(sessionNote),doses:s.doses.map(sessionDose),last:s.last,cycle:ct(s.cycle),started:ct(s.started),paused:s.paused,trainingPatient:s.trainingPatient?{kg:s.trainingPatient.kg,age:s.trainingPatient.age}:null}
+  return {kind:SESSION_KIND,v:1,at:s.at,notes:s.notes.map(sessionNote),doses:s.doses.map(sessionDose),last:s.last,cycle:ct(s.cycle),started:ct(s.started),paused:s.paused,...(s.paused!==null?{pauseReason:s.pauseReason??'rosc'}:{}),trainingPatient:s.trainingPatient?{kg:s.trainingPatient.kg,age:s.trainingPatient.age}:null}
 }
 function downloadSession(){
   const raw=$('sessionExport').value;if(!raw)return;
@@ -1338,8 +1347,8 @@ function restoreSession(s){
   autoSuspended=true;try{
   newPatient();savedTrainingPt=s.trainingPatient||null;if(savedTrainingPt){$('weight').value=String(savedTrainingPt.kg);$('weightUnit').value='kg';$('age').value=String(savedTrainingPt.age);$('ageUnit').value='y';msg('<p class="note">Saved fictional age and weight — verify and tap Set.</p>')}rapidNotes=s.notes;rapidNext=rapidNotes.reduce((n,e)=>Math.max(n,e.id+1),1);log=s.doses;lastCodeNote=rapidNotes.find(n=>n.id===s.last)||null;for(const n of rapidNotes){if(n.quickCode===undefined)n.quickCode=wasCodeNote(n);if(n.eventType===undefined)n.eventType=legacyEventType(n)}importedTraining=!!(log.length||rapidNotes.length);
   const wall=Date.now(),mono=performance.now(),gap=Math.max(0,wall-s.at),restore=c=>c?{wall:c.wall,mono:mono-(c.elapsed+gap)}:null;
-  cprCycle=restore(s.cycle);cprStarted=restore(s.started);cprPaused=s.paused===null?null:{remaining:s.paused};cprWasDue=false;
-  if(cprCycle){$('codeQuick').open=true;$('cprAlert').textContent=cprPaused?'ROSC — rhythm-check timer paused. Code time continues.':'Resumed timer — check the rhythm-check reminder.';cprToken++;if(cprTickId===null)cprTickId=setInterval(syncCpr,250);requestCprWake()}
+  cprCycle=restore(s.cycle);cprStarted=restore(s.started);cprPaused=s.paused===null?null:{remaining:CPR_CYCLE_MS,reason:s.pauseReason??'rosc'};cprWasDue=false;
+  if(cprCycle){$('codeQuick').open=true;$('cprAlert').textContent=cprPaused?(cprPaused.reason==='rosc'?'ROSC — rhythm-check timer paused. Code time continues.':'Rhythm-check timer manually paused. Code time continues.'):'Resumed timer — check the rhythm-check reminder.';cprToken++;if(cprTickId===null)cprTickId=setInterval(syncCpr,250);requestCprWake()}
   syncCpr();show(cprCycle?'code':'log');$('sessionStatus').textContent='Session resumed. '+(savedTrainingPt?'Saved fictional age and weight restored; verify and tap Set. ':'Enter age and weight if needed. ')+(cprCycle?'Running timers include time since save; missed alerts are not replayed. ':'')+(wall<s.at?'Device clock is earlier than save time. Verify elapsed time.':'')
   }finally{autoSuspended=false;autoWrite()}
 }
@@ -1372,7 +1381,7 @@ function autoDecode(raw){
   return {rev:e.v===2?e.rev:(session?.at??0),enabled:e.v===1||e.enabled,session};
 }
 function autoSignature(s){
-  return JSON.stringify(s&&{notes:s.notes,doses:s.doses,last:s.last,cycle:s.cycle?.wall??null,started:s.started?.wall??null,paused:s.paused,trainingPatient:s.trainingPatient??null});
+  return JSON.stringify(s&&{notes:s.notes,doses:s.doses,last:s.last,cycle:s.cycle?.wall??null,started:s.started?.wall??null,paused:s.paused,pauseReason:s.paused!==null?s.pauseReason??'rosc':null,trainingPatient:s.trainingPatient??null});
 }
 function autoDbOpen(){
   return new Promise((resolve,reject)=>{
@@ -1489,7 +1498,7 @@ window.addEventListener('storage',e=>{
 });
 
 /* Installable offline shell and deliberate, session-safe updates. */
-const APP_VERSION='v4.7.6',APP_CACHE_PREFIX='dose-and-code-shell-',APP_CACHE=APP_CACHE_PREFIX+APP_VERSION;
+const APP_VERSION='v4.7.7',APP_CACHE_PREFIX='dose-and-code-shell-',APP_CACHE=APP_CACHE_PREFIX+APP_VERSION;
 const APP_FILES=['index.html','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const UPDATE_HANDOFF=autoKey+':app-update-handoff';
 const APP_UPDATE_INTERVAL=30000;

@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='v4.7.6';
+const VERSION='v4.7.7';
 const PREFIX='dose-and-code-shell-';
 const CACHE=PREFIX+VERSION;
 const FILES=['index.html','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
