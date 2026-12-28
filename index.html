@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101823"><title>Dose and Code v4.7.25</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101823"><title>Dose and Code v4.7.26</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{color-scheme:dark;--bg:#101823;--panel:#192534;--surface:#223246;--text:#f2f6fa;--muted:#b7c7d9;--border:#42546b;--primary:#84d9ee;--primarybg:#153e50;--go:#84d9ee;--gotext:#06222c;--alert:#ffdda0;--alertbg:#42331b;--danger:#ffb6b2;--dangerbg:#4a2630}
 :root[data-theme=light]{color-scheme:light;--bg:#f0f4f8;--panel:#fff;--surface:#e8eff5;--text:#102035;--muted:#43576a;--border:#8295a6;--primary:#075c75;--primarybg:#d6f0f7;--go:#075c75;--gotext:#fff;--alert:#6b3f00;--alertbg:#fff0cf;--danger:#991b1b;--dangerbg:#ffe2df}
@@ -140,10 +140,10 @@ body.code-mode main{padding:7px 8px 8px}
 #callTimerBtn{background:#193e33;color:#a5e9b8;border-color:#66c78a;display:grid;justify-items:center;align-content:center;gap:2px;font-variant-numeric:tabular-nums}
 #callTimerBtn strong{font-size:1.08rem;line-height:1.15}#callTimerBtn[data-state=paused]{background:var(--alertbg);color:var(--alert);border-color:var(--alert)}
 :root[data-theme=light] #callTimerBtn:not([data-state=paused]){background:#dff4e7;color:#165c35;border-color:#338353}
-#callStatusDlg button,#callEndDlg button{min-height:48px}#callStatusElapsed{font-variant-numeric:tabular-nums;color:var(--muted)}
+#callStatusDlg button,#callEndDlg button,#callUndoDlg button{min-height:48px}#callStatusElapsed{font-variant-numeric:tabular-nums;color:var(--muted)}
 #callTimerBtn .call-menu-label{font-weight:800;white-space:nowrap}#callTimerLabel{font-size:.72rem;line-height:1.1}
-#callStatusDlg button[data-recorded=true]:disabled{opacity:1;background:#17352d;color:#a3e9ba;border-color:#406d56}
-:root[data-theme=light] #callStatusDlg button[data-recorded=true]:disabled{background:#dff4e7;color:#165c35;border-color:#338353}
+#callStatusDlg button[data-recorded=true]{opacity:1;background:#17352d;color:#a3e9ba;border-color:#406d56}
+:root[data-theme=light] #callStatusDlg button[data-recorded=true]{background:#dff4e7;color:#165c35;border-color:#338353}
 #callStatusDlg .call-event{display:flex;justify-content:space-between;align-items:center;gap:5px;text-align:left}
 #callStatusDlg .call-event small{font-size:.75rem;white-space:nowrap;font-weight:600}
 #callStatusDlg .call-terminal-amber{background:var(--alertbg);color:var(--alert);border-color:var(--alert)}
@@ -171,7 +171,7 @@ body.code-mode main{padding:7px 8px 8px}
 :root[data-theme=light] .tabs button[data-tab="log"]{background:#e1f0e8;color:#21583e;border-color:#659980}
 :root[data-theme=light] .tabs button[data-tab="log"].on{background:#c4e5d1;color:#16482f;border-color:#285747;box-shadow:inset 0 0 0 1px #285747}
 </style></head><body><div class="wrap">
-<header><button id="appUpdate" class="go" type="button" hidden>Update available - tap to update.</button><p id="appUpdateStatus" class="offline-status" role="status" hidden></p><div class="top"><h1>Dose and Code <small class="sub">v4.7.25</small><span class="app-subtitle">Drug Dose, Drip and Code Timer</span></h1><button id="resetTopBtn" type="button">New Patient</button><button id="codeModeBtn" type="button" aria-pressed="false" aria-label="CODE">CODE</button><button id="settingsBtn" class="icon" aria-label="Settings and about">⚙</button></div>
+<header><button id="appUpdate" class="go" type="button" hidden>Update available - tap to update.</button><p id="appUpdateStatus" class="offline-status" role="status" hidden></p><div class="top"><h1>Dose and Code <small class="sub">v4.7.26</small><span class="app-subtitle">Drug Dose, Drip and Code Timer</span></h1><button id="resetTopBtn" type="button">New Patient</button><button id="codeModeBtn" type="button" aria-pressed="false" aria-label="CODE">CODE</button><button id="settingsBtn" class="icon" aria-label="Settings and about">⚙</button></div>
 </header>
 <div class="sticky"><button class="edu" id="disclaimerBtn">Reference only. Not a substitute for standing orders or online medical command orders. Follow current state and local EMS protocols.</button><form id="ptEdit" class="pt" autocomplete="off"><label>Weight<input id="weight" inputmode="decimal" type="text"></label><select id="weightUnit" aria-label="Weight unit"><option>kg</option><option>lb</option></select><label>Age<input id="age" inputmode="decimal" type="text"></label><select id="ageUnit" aria-label="Age unit"><option value="y">yr</option><option value="m">mo</option></select><button id="setPt" class="go" type="submit">Set</button><button id="skipPt" type="button">Quick reference — skip unknown age / weight</button></form>
 <div id="ptSum" class="ptsum" hidden><strong id="ptText"></strong><button id="editPt">Edit</button><button id="newPt" aria-label="Start new patient">New</button></div><div id="ptMsg" aria-live="polite"></div>
@@ -202,7 +202,7 @@ body.code-mode main{padding:7px 8px 8px}
 <dialog id="autoDiscardDlg"><div><h2>Discard saved session?</h2><p>This removes the saved notes, entered doses and timers.</p><button id="autoDiscardYes" type="button">Yes, discard</button><button data-close type="button">Cancel</button></div></dialog>
 <dialog id="sessionResumeDlg"><div><h2>Restore session backup</h2><p class="sub">Select an exported session backup file or paste its backup code. Files are read on this device; nothing is uploaded.</p><label class="f" for="sessionFile">Choose session backup file</label><input id="sessionFile" type="file" accept=".json,.txt,application/json,text/plain"><label class="f" for="sessionImport">Or paste backup code</label><textarea id="sessionImport" rows="4" placeholder="Paste backup code"></textarea><p id="sessionImportStatus" class="quick-status" role="status"></p><button id="sessionRestore" class="go" type="button">Restore session backup</button><button data-close>Cancel</button></div></dialog>
 <dialog id="sessionReplaceDlg"><div><h2>Replace current session?</h2><p>This replaces the current notes, entered doses, patient input and timers. Save the current session first if needed.</p><button id="sessionReplaceYes" class="bad" type="button">Replace session</button><button data-close>Keep current session</button></div></dialog>
-<dialog id="settings"><div><h2>Settings</h2><p class="sub">Dose and Code v4.7.25 — Drug Dose, Drip and Code Timer</p><button id="themeBtn">Switch light / dark</button><button id="qaBtn">Run self-check</button><button id="vibrationTest" type="button">Test vibration</button><p id="vibrationTestStatus" class="offline-status" role="status"></p><p id="offlineStatus" class="offline-status" role="status">Checking offline files…</p><button id="settingsUpdate" class="go" type="button" hidden>Update available - tap to update.</button><div id="qaOut"></div><h3>CPR timer</h3><p>CPR Timer: reminder only. Do not rely on this as the sole clinical timer. Tap the running countdown to confirm a manual pause; tap the paused timer to resume with a fresh two-minute cycle. When a rhythm check is due, tap the red countdown to acknowledge and restart. Manual pauses do not log ROSC. Code time continues through pauses and ROSC until stopped. Keep the page visible; background or locked-screen alerts may be delayed or lost.</p><h3>About</h3><p>Reference only. This tool does not replace standing orders, online medical command orders, clinical judgment or current state and local EMS protocols. Verify doses, concentrations, indications and current protocol requirements independently; confirm authorization from your agency medical director before clinical use. Formal clinical validation and agency authorization have not been independently verified. Based on Pennsylvania Statewide ALS Protocols 2023v1-2; newer protocols, local policy and drug labels may differ. Quick reference never estimates missing age or weight. Weight-dependent calculations and explicit eligibility limits require the relevant details; blood calculations and structured dose logging require both confirmed details. Rapid notes are excluded from dose and repeat checks. Auto-save stores session notes, entered doses, timers and confirmed age/weight in this browser (browser storage plus a local backup when available). Other calculator inputs are not saved. This log is not an official patient care record. Do not enter real patient or incident information. Export backup creates a resumable file; Restore backup loads it. Save log exports a readable report. Favorites, recent drugs, last-used strengths and theme are saved on this device.</p><button data-close class="go">Close</button></div></dialog>
+<dialog id="settings"><div><h2>Settings</h2><p class="sub">Dose and Code v4.7.26 — Drug Dose, Drip and Code Timer</p><button id="themeBtn">Switch light / dark</button><button id="qaBtn">Run self-check</button><button id="vibrationTest" type="button">Test vibration</button><p id="vibrationTestStatus" class="offline-status" role="status"></p><p id="offlineStatus" class="offline-status" role="status">Checking offline files…</p><button id="settingsUpdate" class="go" type="button" hidden>Update available - tap to update.</button><div id="qaOut"></div><h3>CPR timer</h3><p>CPR Timer: reminder only. Do not rely on this as the sole clinical timer. Tap the running countdown to confirm a manual pause; tap the paused timer to resume with a fresh two-minute cycle. When a rhythm check is due, tap the red countdown to acknowledge and restart. Manual pauses do not log ROSC. Code time continues through pauses and ROSC until stopped. Keep the page visible; background or locked-screen alerts may be delayed or lost.</p><h3>About</h3><p>Reference only. This tool does not replace standing orders, online medical command orders, clinical judgment or current state and local EMS protocols. Verify doses, concentrations, indications and current protocol requirements independently; confirm authorization from your agency medical director before clinical use. Formal clinical validation and agency authorization have not been independently verified. Based on Pennsylvania Statewide ALS Protocols 2023v1-2; newer protocols, local policy and drug labels may differ. Quick reference never estimates missing age or weight. Weight-dependent calculations and explicit eligibility limits require the relevant details; blood calculations and structured dose logging require both confirmed details. Rapid notes are excluded from dose and repeat checks. Auto-save stores session notes, entered doses, timers and confirmed age/weight in this browser (browser storage plus a local backup when available). Other calculator inputs are not saved. This log is not an official patient care record. Do not enter real patient or incident information. Export backup creates a resumable file; Restore backup loads it. Save log exports a readable report. Favorites, recent drugs, last-used strengths and theme are saved on this device.</p><button data-close class="go">Close</button></div></dialog>
 <dialog id="editDlg"><div><h2>Patient details changed</h2><p>Keep prior entered doses and rapid notes only if this is the same session and the details are correct. Otherwise clear the log.</p><button id="editKeep" class="go">Same session — keep log</button><button id="editClear">Clear log for changed patient</button><button data-close>Cancel</button></div></dialog>
 <dialog id="cprStartDlg" aria-labelledby="cprStartTitle" aria-describedby="cprStartText"><div><h2 id="cprStartTitle">Start code timer?</h2><p id="cprStartText">Start the 2-minute rhythm check countdown and total code timer for this session.</p><div class="row"><button type="button" data-close autofocus>Cancel</button><button id="cprStartYes" type="button">Start Code</button></div></div></dialog>
 <dialog id="cprPauseDlg"><div><h2 id="cprPauseTitle">Pause rhythm checks?</h2><p id="cprPauseText"></p><button id="cprPauseYes" class="go" type="button">Confirm</button><button data-close type="button">Cancel</button></div></dialog>
@@ -216,6 +216,7 @@ body.code-mode main{padding:7px 8px 8px}
 <button id="callCancel" class="call-event call-terminal-amber" type="button"><span id="callCancelLabel">Call Cancelled</span><small id="callCancelTime" hidden></small></button>
 <button id="callEnd" class="call-event bad" type="button"><span id="callEndLabel">End of Call</span><small id="callEndTime" hidden></small></button>
 <button data-close type="button">Close</button></div></dialog>
+<dialog id="callUndoDlg" aria-labelledby="callUndoTitle" aria-describedby="callUndoText"><div><h2 id="callUndoTitle">Undo status?</h2><p id="callUndoText"></p><div class="row"><button id="callUndoBack" type="button" autofocus>Cancel</button><button id="callUndoYes" class="bad" type="button">Yes, undo</button></div></div></dialog>
 <dialog id="callEndDlg" aria-labelledby="callEndTitle"><div><h2 id="callEndTitle">End this call?</h2><p id="callEndText">Stop the call timer and keep the session log. The CPR, code and pacing timers are unchanged.</p><button id="callEndYes" class="bad" type="button">Yes, end call</button><button id="callEndBack" type="button">Go back</button></div></dialog>
 <dialog id="resetDlg" aria-labelledby="resetTitle" aria-describedby="resetText"><div><h2 id="resetTitle">Start a new patient?</h2><p id="resetText">Current patient details, calculations, logs and timers will be cleared.</p><p class="sub">Your favorites and app settings will be preserved.</p><p id="resetStatus" class="quick-status" role="status"></p><button id="resetSave" class="go" type="button">Save log &amp; start new patient</button><button id="resetDiscard" class="bad" type="button">Continue without saving</button><button data-close type="button" autofocus>Cancel</button></div></dialog>
 
@@ -1035,7 +1036,7 @@ function noteEditHistory(n){
 }
 function trainingReport(now=Date.now()){
   const items=[...rapidNotes.map(n=>({t:n.t,category:manualNoteType(n)?manualNoteLabel(n).toUpperCase()+' — no protocol dose range checked; '+(n.eventType===MANUAL_NOTE_TYPES.reference?'administration not verified; ':'')+'not used in dose checks':'RAPID NOTE — not used in dose checks',text:n.text,void:n.void,edits:n.edits||[]})),...log.map(x=>({t:x.t,category:x.blood?'ENTERED BLOOD':x.rate?'ENTERED INFUSION':'ENTERED DOSE',text:[x.name,fmt(r3(x.amt))+' '+x.unit,x.route,x.vol,priorIndLabel(x.ind),x.flag?'FLAGGED outside protocol':null].filter(Boolean).join(' | '),void:x.void}))].sort((a,b)=>a.t-b.t);
-  return ['Dose and Code v4.7.25 — SESSION REPORT','Reference report only. Not a clinical record or medication order. Follow current state and local EMS protocols and medical command orders. Do not include real patient or incident information.','Exported: '+new Date(now).toLocaleString()+' ('+new Date(now).toISOString()+')','Rapid notes are unverified and excluded from medication dose and repeat checks.','Total events: '+items.length+' (includes voided/corrected entries).','',...items.map(e=>new Date(e.t).toLocaleString()+' | '+(e.void?'VOIDED | ':'')+e.category+' | '+e.text.replace(/\r?\n/g,' / ')+(e.edits||[]).map(c=>' | CORRECTED '+new Date(c.t).toLocaleString()+' (previous event time: '+new Date(c.previousTime??e.t).toLocaleString()+'; previous text: '+c.previous.replace(/\r?\n/g,' / ')+')').join('')).flatMap((line,i)=>i?['',line]:[line])].join('\n')
+  return ['Dose and Code v4.7.26 — SESSION REPORT','Reference report only. Not a clinical record or medication order. Follow current state and local EMS protocols and medical command orders. Do not include real patient or incident information.','Exported: '+new Date(now).toLocaleString()+' ('+new Date(now).toISOString()+')','Rapid notes are unverified and excluded from medication dose and repeat checks.','Total events: '+items.length+' (includes voided/corrected entries).','',...items.map(e=>new Date(e.t).toLocaleString()+' | '+(e.void?'VOIDED | ':'')+e.category+' | '+e.text.replace(/\r?\n/g,' / ')+(e.edits||[]).map(c=>' | CORRECTED '+new Date(c.t).toLocaleString()+' (previous event time: '+new Date(c.previousTime??e.t).toLocaleString()+'; previous text: '+c.previous.replace(/\r?\n/g,' / ')+')').join('')).flatMap((line,i)=>i?['',line]:[line])].join('\n')
 }
 function renderRapid(){
   $('trainingCount').textContent=rapidNotes.filter(x=>!x.void).length+' rapid note(s) · '+log.filter(x=>!x.void).length+' dose/blood entry(ies)';
@@ -1198,7 +1199,7 @@ $('rapidChips').onclick=e=>{
 };
 $('rapidDone').onclick=()=>$('rapidDlg').close();
 $('rapidView').onclick=()=>{$('rapidDlg').close();show('log')};
-$('rapidList').onclick=e=>{const edit=e.target.closest('[data-note-edit]');if(edit){openNoteEdit(rapidNotes.find(x=>x.id===Number(edit.dataset.noteEdit)));return}const b=e.target.closest('[data-note-void]');if(!b)return;const n=rapidNotes.find(x=>x.id===Number(b.dataset.noteVoid));if(n){n.void=!n.void;renderRapid()}};
+$('rapidList').onclick=e=>{const edit=e.target.closest('[data-note-edit]');if(edit){openNoteEdit(rapidNotes.find(x=>x.id===Number(edit.dataset.noteEdit)));return}const b=e.target.closest('[data-note-void]');if(!b)return;const n=rapidNotes.find(x=>x.id===Number(b.dataset.noteVoid));if(n){const kind=callEventKind(n);if(n.void&&kind&&!canRestoreCallNote(n)){alert('This status is already recorded or the call has another ending. Void the active entry before restoring this one.');return}n.void=!n.void;if(kind)reconcileCallTiming(kind);renderRapid()}};
 let resetExportPending=false;
 function resetAllowed(status){
   let reason='';
@@ -1520,7 +1521,7 @@ const CALL_EVENTS=[
   ['refusal','callRefusal','Patient Refusal'],['cancelled','callCancel','Call Cancelled'],
   ['complete','callEnd','End of Call']
 ];
-let callTiming=null,callFinishPending=null;
+let callTiming=null,callFinishPending=null,callUndoPending=null;
 function callClosed(){return !!callTiming&&['complete','cancelled'].includes(callTiming.phase)}
 function callElapsed(wall=Date.now(),mono=performance.now()){
   return callTiming?callTiming.total+callTiming.elapsed+(callTiming.run?cprElapsed(callTiming.run,wall,mono):0):0
@@ -1558,18 +1559,18 @@ function syncCallTimer(){
     $('callStatusElapsed').textContent=title+' · '+time;
     for(const [kind,id,label] of CALL_EVENTS){
       const recorded=callMilestone(kind),button=$(id),caption=$(id+'Label'),stamp=$(id+'Time');
-      button.disabled=!!recorded||callClosed()||(kind==='complete'&&!callTiming?.run);
+      button.disabled=!recorded&&(callClosed()||(kind==='complete'&&!callTiming?.run));
       button.dataset.recorded=String(!!recorded);
       const text=recorded?'✓ '+label:label,when=recorded?noteClock(recorded.t):'';
       if(caption.textContent!==text)caption.textContent=text;
       if(stamp.textContent!==when)stamp.textContent=when;
       stamp.hidden=!recorded;
-      button.setAttribute('aria-label',recorded?label+' — recorded '+when:label)
+      button.setAttribute('aria-label',recorded?label+' — recorded '+when+' — tap to undo':label)
     }
   }
 }
 function callNote(kind,text,wall=Date.now()){addRapidNote(text,wall,'Call:'+kind);syncCallTimer();renderRapid()}
-function resetCallTimer(){callTiming=null;callFinishPending=null;for(const id of ['callStatusDlg','callEndDlg'])if($(id).open)$(id).close();syncCallTimer()}
+function resetCallTimer(){callTiming=null;callFinishPending=null;callUndoPending=null;for(const id of ['callStatusDlg','callEndDlg','callUndoDlg'])if($(id).open)$(id).close();syncCallTimer()}
 function openCallMenu(){if(!$('callStatusDlg').open)$('callStatusDlg').showModal();syncCallTimer()}
 $('callTimerBtn').onclick=openCallMenu;
 function recordCallMilestone(kind){
@@ -1580,9 +1581,61 @@ function recordCallMilestone(kind){
   else if(callTiming&&['scene','ambulance','hospital'].includes(kind))callTiming.phase=kind;
   $('callStatusDlg').close();callNote(kind,entry[2],wall)
 }
+// Recalculate only the independent call stopwatch after an actual status correction.
+function latestCallNote(kinds){
+  return rapidNotes.filter(n=>!n.void&&kinds.includes(callEventKind(n))).sort((a,b)=>b.t-a.t||b.id-a.id)[0]||null
+}
+function reconcileCallTiming(kind){
+  if(!kind)return;
+  const wall=Date.now(),mono=performance.now();
+  const scene=callMilestone('scene'),terminal=latestCallNote(['complete','cancelled']),stage=latestCallNote(['scene','ambulance','hospital']);
+  const originalTime=n=>n.edits?.[0]?.previousTime??n.t;
+  const changesClock=['scene','complete','cancelled'].includes(kind);
+  if(terminal){
+    const phase=callEventKind(terminal);
+    if(!changesClock&&callClosed()&&callTiming.phase===phase)return;
+    const elapsed=scene?Math.max(0,originalTime(terminal)-originalTime(scene)):0;
+    callTiming={phase,elapsed,total:0,run:null};
+  }else if(scene){
+    const phase=stage?callEventKind(stage):'scene';
+    if(!changesClock&&callTiming?.run){callTiming.phase=phase;return}
+    const start=originalTime(scene),elapsed=Math.max(0,wall-start);
+    callTiming={phase,elapsed:0,total:0,run:{wall:start,mono:mono-elapsed}};
+  }else callTiming=null;
+}
+function callTerminalKind(kind){return ['complete','cancelled'].includes(kind)}
+function canRestoreCallNote(n){
+  const kind=callEventKind(n);
+  return !kind||(!callMilestone(kind)&&(!callTerminalKind(kind)||!latestCallNote(['complete','cancelled'])))
+}
+function openCallUndo(kind){
+  const recorded=callMilestone(kind);
+  if(!$('callStatusDlg').open||!recorded)return;
+  callUndoPending={id:recorded.id,kind};
+  const label=CALL_EVENTS.find(e=>e[0]===kind)[2];
+  $('callUndoTitle').textContent='Undo '+label+'?';
+  $('callUndoText').textContent='This will mark the original status entry as voided in the log. '+(callTerminalKind(kind)?(callMilestone('scene')?'The call timer will resume from On Scene. ':'The call will reopen without a running timer. '):kind==='scene'?'The call timer will reset; other milestones stay logged. ':'Other milestones stay logged. ')+'CPR, code and pacing timers are unchanged.';
+  $('callStatusDlg').close();$('callUndoDlg').showModal()
+}
+function closeCallUndo(){
+  callUndoPending=null;$('callUndoDlg').close();openCallMenu()
+}
+$('callUndoBack').onclick=closeCallUndo;
+$('callUndoDlg').addEventListener('cancel',e=>{e.preventDefault();closeCallUndo()});
+$('callUndoYes').onclick=()=>{
+  const pending=callUndoPending;
+  if(!$('callUndoDlg').open||!pending)return;
+  const n=rapidNotes.find(n=>n.id===pending.id&&!n.void&&callEventKind(n)===pending.kind);
+  if(n){n.void=true;reconcileCallTiming(pending.kind);renderRapid()}
+  closeCallUndo()
+};
 for(const [kind,id] of CALL_EVENTS){
-  if(['complete','cancelled'].includes(kind))$(id).onclick=()=>beginCallFinish(kind);
-  else $(id).onclick=()=>recordCallMilestone(kind)
+  $(id).onclick=()=>{
+    if(!$('callStatusDlg').open)return;
+    if(callMilestone(kind)){openCallUndo(kind);return}
+    if(callTerminalKind(kind))beginCallFinish(kind);
+    else recordCallMilestone(kind)
+  }
 }
 function beginCallFinish(kind){
   if(!$('callStatusDlg').open||callClosed()||callMilestone(kind)||(kind==='complete'&&!callTiming?.run))return;
@@ -1926,7 +1979,7 @@ window.addEventListener('storage',e=>{
 });
 
 /* Installable offline shell and deliberate, session-safe updates. */
-const APP_VERSION='v4.7.25',APP_CACHE_PREFIX='dose-and-code-shell-',APP_CACHE=APP_CACHE_PREFIX+APP_VERSION;
+const APP_VERSION='v4.7.26',APP_CACHE_PREFIX='dose-and-code-shell-',APP_CACHE=APP_CACHE_PREFIX+APP_VERSION;
 const APP_FILES=['index.html','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const UPDATE_HANDOFF=autoKey+':app-update-handoff';
 const APP_UPDATE_INTERVAL=30000;
